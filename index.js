@@ -26,23 +26,32 @@ async function run() {
         await client.connect();
         const database = client.db("realestatedb");
         const realEstateCollection = database.collection("properties");
-        
-        app.post('/addproperties', async(req, res) => {
+
+        app.post('/addproperties', async (req, res) => {
             const data = req.body;
             console.log(data)
             const result = await realEstateCollection.insertOne(data);
             res.send(result)
         })
-        app.get('/addproperties',async(req, res)=>{
-            const cursor = realEstateCollection.find();
+        app.get('/properties', async (req, res) => {
+            const result = await realEstateCollection
+                .find()
+                .sort({ postedTime: -1 })
+                .toArray();
+            // const cursor = realEstateCollection.find();
+            // const result = await cursor.toArray()
+            res.send(result)
+        })
+        app.get('/properties/:email', async (req, res) => {
+            const email = req.params.email;
+            console.log(email)
+            const query = { userEmail: email }
+            const cursor = realEstateCollection.find(query)
             const result = await cursor.toArray()
             res.send(result)
         })
-        // app.get('/addproperties',async(req, res)=>{
-        //     const cursor = realEstateCollection.find();
-        //     const result = await cursor.toArray()
-        //     res.send(result)
-        // })
+
+
         // Send a ping to confirm a successful connection
         await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
